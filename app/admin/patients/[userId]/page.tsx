@@ -5,11 +5,17 @@ import Link from "next/link";
 import { PatientFileForm } from "@/components/forms/PatientFileForm";
 import { LogoutButton } from "@/components/LogoutButton";
 import { Clinic } from "@/constants/clinic";
-import { getPatient, getUser } from "@/lib/actions/patient.actions";
+import { redirect } from "next/navigation";
+
+import { isAdmin } from "@/lib/auth/require-admin";
+import { loadPatient, loadUser } from "@/lib/data/admin";
+
+export const dynamic = "force-dynamic";
 
 // Dr Mejri fills in the full patient file here, with the patient at the practice.
 const PatientFilePage = async ({ params: { userId } }: SearchParamProps) => {
-  const [user, patient] = await Promise.all([getUser(userId), getPatient(userId)]);
+  if (!(await isAdmin())) redirect(`/admin/login?next=/admin/patients/${userId}`);
+  const [user, patient] = await Promise.all([loadUser(userId), loadPatient(userId)]);
 
   return (
       <div className="mx-auto flex max-w-7xl flex-col space-y-10">

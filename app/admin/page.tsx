@@ -5,10 +5,17 @@ import { LogoutButton } from "@/components/LogoutButton";
 import { StatCard } from "@/components/StatCard";
 import { columns } from "@/components/table/columns";
 import { DataTable } from "@/components/table/DataTable";
-import { getRecentAppointmentList } from "@/lib/actions/appointment.actions";
+import { redirect } from "next/navigation";
+
+import { isAdmin } from "@/lib/auth/require-admin";
+import { loadAppointments } from "@/lib/data/admin";
+
+// Always render on request (reads the login cookie)
+export const dynamic = "force-dynamic";
 
 const AdminPage = async () => {
-  const appointments = await getRecentAppointmentList();
+  if (!(await isAdmin())) redirect("/admin/login");
+  const appointments = await loadAppointments();
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col space-y-14">
