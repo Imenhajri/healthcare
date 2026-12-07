@@ -22,8 +22,8 @@ const config = {
     extend: {
       colors: {
         green: {
-          500: "#24AE7C",
-          600: "#0D2A1F",
+          500: "#14b8a6",
+          600: "#0B2B29",
         },
         blue: {
           500: "#79B5EC",

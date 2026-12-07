@@ -7,8 +7,18 @@ import { Dispatch, SetStateAction, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { SelectItem } from "@/components/ui/select";
+import {
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+} from "@/components/ui/select";
 import { Doctors } from "@/constants";
+import {
+  DentalServices,
+  isOpenAt,
+  isOpenDay,
+  nextOpenSlot,
+} from "@/constants/clinic";
 import {
   createAppointment,
   updateAppointment,
@@ -43,10 +53,10 @@ export const AppointmentForm = ({
   const form = useForm<z.infer<typeof AppointmentFormValidation>>({
     resolver: zodResolver(AppointmentFormValidation),
     defaultValues: {
-      primaryPhysician: appointment ? appointment?.primaryPhysician : "",
-      schedule: appointment
-        ? new Date(appointment?.schedule!)
-        : new Date(Date.now()),
+      primaryPhysician: appointment
+        ? appointment?.primaryPhysician
+        : Doctors[0].name,
+      schedule: appointment ? new Date(appointment?.schedule!) : nextOpenSlot(),
       reason: appointment ? appointment.reason : "",
       note: appointment?.note || "",
       cancellationReason: appointment?.cancellationReason || "",
@@ -94,6 +104,7 @@ export const AppointmentForm = ({
         const appointmentToUpdate = {
           userId,
           appointmentId: appointment?.$id!,
+          timeZone: "Africa/Tunis",
           appointment: {
             primaryPhysician: values.primaryPhysician,
             schedule: new Date(values.schedule),
@@ -119,13 +130,13 @@ export const AppointmentForm = ({
   let buttonLabel;
   switch (type) {
     case "cancel":
-      buttonLabel = "Cancel Appointment";
+      buttonLabel = "Annuler le rendez-vous";
       break;
     case "schedule":
-      buttonLabel = "Schedule Appointment";
+      buttonLabel = "Confirmer le rendez-vous";
       break;
     default:
-      buttonLabel = "Submit Apppointment";
+      buttonLabel = "Demander un rendez-vous";
   }
 
   return (
@@ -133,9 +144,10 @@ export const AppointmentForm = ({
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 space-y-6">
         {type === "create" && (
           <section className="mb-12 space-y-4">
-            <h1 className="header">New Appointment</h1>
+            <h1 className="header">Prendre rendez-vous 🦷</h1>
             <p className="text-dark-700">
-              Request a new appointment in 10 seconds.
+              Choisissez le soin et le créneau qui vous conviennent. Le cabinet
+              vous confirmera le rendez-vous par SMS.
             </p>
           </section>
         )}
@@ -146,8 +158,8 @@ export const AppointmentForm = ({
               fieldType={FormFieldType.SELECT}
               control={form.control}
               name="primaryPhysician"
-              label="Doctor"
-              placeholder="Select a doctor"
+              label="Dentiste"
+              placeholder="Choisissez votre dentiste"
             >
               {Doctors.map((doctor, i) => (
                 <SelectItem key={doctor.name + i} value={doctor.name}>
@@ -169,29 +181,54 @@ export const AppointmentForm = ({
               fieldType={FormFieldType.DATE_PICKER}
               control={form.control}
               name="schedule"
-              label="Expected appointment date"
+              label="Date et heure souhaitées"
               showTimeSelect
-              dateFormat="MM/dd/yyyy  -  h:mm aa"
+              dateFormat="EEEE dd/MM/yyyy  ·  HH:mm"
+              minDate={new Date()}
+              filterDate={isOpenDay}
+              filterTime={(time) => isOpenAt(time) && time > new Date()}
             />
 
             <div
               className={`flex flex-col gap-6  ${type === "create" && "xl:flex-row"}`}
             >
-              <CustomFormField
-                fieldType={FormFieldType.TEXTAREA}
-                control={form.control}
-                name="reason"
-                label="Appointment reason"
-                placeholder="Annual montly check-up"
-                disabled={type === "schedule"}
-              />
+              {type === "create" ? (
+                <CustomFormField
+                  fieldType={FormFieldType.SELECT}
+                  control={form.control}
+                  name="reason"
+                  label="Motif de consultation"
+                  placeholder="Pour quel soin venez-vous ?"
+                >
+                  {DentalServices.map((group) => (
+                    <SelectGroup key={group.category}>
+                      <SelectLabel className="px-2 pt-3 text-xs uppercase tracking-wider text-teal-300">
+                        {group.category}
+                      </SelectLabel>
+                      {group.items.map((item) => (
+                        <SelectItem key={item} value={item}>
+                          {item}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  ))}
+                </CustomFormField>
+              ) : (
+                <CustomFormField
+                  fieldType={FormFieldType.TEXTAREA}
+                  control={form.control}
+                  name="reason"
+                  label="Motif de consultation"
+                  disabled
+                />
+              )}
 
               <CustomFormField
                 fieldType={FormFieldType.TEXTAREA}
                 control={form.control}
                 name="note"
-                label="Comments/notes"
-                placeholder="Prefer afternoon appointments, if possible"
+                label="Remarques"
+                placeholder="Ex. : dent sensible en haut à gauche, je préfère l’après-midi"
                 disabled={type === "schedule"}
               />
             </div>
@@ -203,8 +240,8 @@ export const AppointmentForm = ({
             fieldType={FormFieldType.TEXTAREA}
             control={form.control}
             name="cancellationReason"
-            label="Reason for cancellation"
-            placeholder="Urgent meeting came up"
+            label="Motif de l’annulation"
+            placeholder="Ex. : le docteur n’est pas disponible à ce créneau"
           />
         )}
 

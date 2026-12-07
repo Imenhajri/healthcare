@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "../auth/require-admin";
 import { revalidatePath } from "next/cache";
 import { ID, Query } from "node-appwrite";
 
@@ -10,13 +11,16 @@ import {
   DATABASE_ID,
   databases,
   messaging,
+  users,
 } from "../appwrite.config";
+import { sendEmailNotification } from "../email";
 import { formatDateTime, parseStringify } from "../utils";
 
 //  CREATE APPOINTMENT
 export const createAppointment = async (
   appointment: CreateAppointmentParams
 ) => {
+  await requireAdmin();
   try {
     const newAppointment = await databases.createDocument(
       DATABASE_ID!,
@@ -34,6 +38,7 @@ export const createAppointment = async (
 
 //  GET RECENT APPOINTMENTS
 export const getRecentAppointmentList = async () => {
+  await requireAdmin();
   try {
     const appointments = await databases.listDocuments(
       DATABASE_ID!,
@@ -101,8 +106,11 @@ export const getRecentAppointmentList = async () => {
 };
 
 //  SEND SMS NOTIFICATION
-export const sendSMSNotification = async (userId: string, content: string) => {
+// Not exported: only callable from updateAppointment (admin only)
+const sendSMSNotification = async (userId: string, content: string) => {
   try {
+    // Sent through Appwrite Messaging, using the SMS provider set up in the
+    // Appwrite console (Messaging -> Providers). The patient's phone is the target.
     // https://appwrite.io/docs/references/1.5.x/server-nodejs/messaging#createSms
     const message = await messaging.createSms(
       ID.unique(),
@@ -124,6 +132,7 @@ export const updateAppointment = async ({
   appointment,
   type,
 }: UpdateAppointmentParams) => {
+  await requireAdmin();
   try {
     // Update appointment to scheduled -> https://appwrite.io/docs/references/cloud/server-nodejs/databases#updateDocument
     const updatedAppointment = await databases.updateDocument(
@@ -135,8 +144,25 @@ export const updateAppointment = async ({
 
     if (!updatedAppointment) throw Error;
 
-    const smsMessage = `Greetings from CarePulse. ${type === "schedule" ? `Your appointment is confirmed for ${formatDateTime(appointment.schedule!, timeZone).dateTime} with Dr. ${appointment.primaryPhysician}` : `We regret to inform that your appointment for ${formatDateTime(appointment.schedule!, timeZone).dateTime} is cancelled. Reason:  ${appointment.cancellationReason}`}.`;
+    const smsMessage = `Cabinet Dentaire Dr Mejri: ${type === "schedule" ? `Votre rendez-vous est confirmé le ${formatDateTime(appointment.schedule!, timeZone).dateTime} avec le Dr ${appointment.primaryPhysician}. Adresse : 36 Rue Salah Jabla, El Omrane Supérieur, Tunis. Tél. : +216 97 074 307` : `Nous sommes désolés, votre rendez-vous du ${formatDateTime(appointment.schedule!, timeZone).dateTime} est annulé. Motif : ${appointment.cancellationReason}. Pour reprendre rendez-vous : +216 97 074 307`}.`;
     await sendSMSNotification(userId, smsMessage);
+
+    // Also notify the patient by email (free, works without an SMS provider)
+    try {
+      const patientUser = await users.get(userId);
+      if (patientUser?.email) {
+        await sendEmailNotification({
+          to: patientUser.email,
+          subject:
+            type === "schedule"
+              ? "Votre rendez-vous au Cabinet Dentaire Dr Mejri est confirmé"
+              : "Votre rendez-vous au Cabinet Dentaire Dr Mejri est annulé",
+          text: smsMessage,
+        });
+      }
+    } catch (error) {
+      console.error("Could not look up the patient's email:", error);
+    }
 
     revalidatePath("/admin");
     return parseStringify(updatedAppointment);
@@ -147,6 +173,7 @@ export const updateAppointment = async ({
 
 // GET APPOINTMENT
 export const getAppointment = async (appointmentId: string) => {
+  await requireAdmin();
   try {
     const appointment = await databases.getDocument(
       DATABASE_ID!,
@@ -160,5 +187,24 @@ export const getAppointment = async (appointmentId: string) => {
       "An error occurred while retrieving the existing patient:",
       error
     );
+  }
+};
+
+// PUBLIC: only what the confirmation page needs (no patient data)
+export const getAppointmentSummary = async (appointmentId: string) => {
+  try {
+    const appointment = (await databases.getDocument(
+      DATABASE_ID!,
+      APPOINTMENT_COLLECTION_ID!,
+      appointmentId
+    )) as unknown as Appointment;
+    return {
+      schedule: appointment.schedule as unknown as string,
+      primaryPhysician: appointment.primaryPhysician as string,
+      reason: appointment.reason as string,
+    };
+  } catch (error) {
+    console.error("An error occurred while retrieving the appointment:", error);
+    return null;
   }
 };

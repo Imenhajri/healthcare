@@ -39,11 +39,11 @@ export const FileUploader = ({ files, onChange }: FileUploaderProps) => {
           />
           <div className="file-upload_label">
             <p className="text-14-regular ">
-              <span className="text-green-500">Click to upload </span>
-              or drag and drop
+              <span className="text-green-500">Cliquez pour importer </span>
+              ou glissez-déposez le fichier
             </p>
             <p className="text-12-regular">
-              SVG, PNG, JPG or GIF (max. 800x400px)
+              Photo ou scan : JPG, PNG ou PDF
             </p>
           </div>
         </>

@@ -3,6 +3,12 @@ import Image from "next/image";
 
 import { StatusIcon } from "@/constants";
 
+const StatusLabels: Record<string, string> = {
+  scheduled: "Confirmé",
+  pending: "En attente",
+  cancelled: "Annulé",
+};
+
 export const StatusBadge = ({ status }: { status: Status }) => {
   return (
     <div
@@ -14,7 +20,7 @@ export const StatusBadge = ({ status }: { status: Status }) => {
     >
       <Image
         src={StatusIcon[status]}
-        alt="doctor"
+        alt=""
         width={24}
         height={24}
         className="h-fit w-3"
@@ -26,7 +32,7 @@ export const StatusBadge = ({ status }: { status: Status }) => {
           "text-red-500": status === "cancelled",
         })}
       >
-        {status}
+        {StatusLabels[status] ?? status}
       </p>
     </div>
   );

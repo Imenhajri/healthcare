@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { LogoutButton } from "@/components/LogoutButton";
 import { StatCard } from "@/components/StatCard";
 import { columns } from "@/components/table/columns";
 import { DataTable } from "@/components/table/DataTable";
@@ -17,19 +18,22 @@ const AdminPage = async () => {
             src="/assets/icons/logo-full.svg"
             height={32}
             width={162}
-            alt="logo"
+            alt="Cabinet Dentaire Dr Mejri"
             className="h-8 w-fit"
           />
         </Link>
 
-        <p className="text-16-semibold">Admin Dashboard</p>
+        <div className="flex items-center gap-6">
+          <p className="text-16-semibold">Admin</p>
+          <LogoutButton />
+        </div>
       </header>
 
       <main className="admin-main">
         <section className="w-full space-y-4">
-          <h1 className="header">Welcome 👋</h1>
+          <h1 className="header">Bonjour, Dr Mejri 👋</h1>
           <p className="text-dark-700">
-            Start the day with managing new appointments
+            Voici les demandes de rendez-vous de vos patients. Confirmez-les ou annulez-les ci-dessous.
           </p>
         </section>
 
@@ -37,19 +41,19 @@ const AdminPage = async () => {
           <StatCard
             type="appointments"
             count={appointments.scheduledCount}
-            label="Scheduled appointments"
+            label="Rendez-vous confirmés"
             icon={"/assets/icons/appointments.svg"}
           />
           <StatCard
             type="pending"
             count={appointments.pendingCount}
-            label="Pending appointments"
+            label="Demandes en attente"
             icon={"/assets/icons/pending.svg"}
           />
           <StatCard
             type="cancelled"
             count={appointments.cancelledCount}
-            label="Cancelled appointments"
+            label="Rendez-vous annulés"
             icon={"/assets/icons/cancelled.svg"}
           />
         </section>

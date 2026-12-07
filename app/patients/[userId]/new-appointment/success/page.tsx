@@ -1,11 +1,11 @@
-import * as Sentry from "@sentry/nextjs";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Doctors } from "@/constants";
-import { getAppointment } from "@/lib/actions/appointment.actions";
-import {getUser} from "@/lib/actions/patient.actions";
+import { Clinic } from "@/constants/clinic";
+import { getAppointmentSummary } from "@/lib/actions/appointment.actions";
 import { formatDateTime } from "@/lib/utils";
 
 const RequestSuccess = async ({
@@ -13,14 +13,12 @@ const RequestSuccess = async ({
   params: { userId },
 }: SearchParamProps) => {
   const appointmentId = (searchParams?.appointmentId as string) || "";
-  const appointment = await getAppointment(appointmentId);
+  const appointment = await getAppointmentSummary(appointmentId);
+  if (!appointment) redirect("/rendez-vous");
 
-  const doctor = Doctors.find(
-    (doctor) => doctor.name === appointment.primaryPhysician
-  );
-  const user = await getUser(userId);
-  Sentry.setTag('user', 'jane');
-  Sentry.captureMessage('User view appointment success', user.name);
+  const doctor =
+    Doctors.find((doctor) => doctor.name === appointment.primaryPhysician) ??
+    { name: appointment.primaryPhysician, image: Doctors[0].image };
   return (
     <div className=" flex h-screen max-h-screen px-[5%]">
       <div className="success-img">
@@ -29,7 +27,7 @@ const RequestSuccess = async ({
             src="/assets/icons/logo-full.svg"
             height={1000}
             width={1000}
-            alt="logo"
+            alt={Clinic.name}
             className="h-10 w-fit"
           />
         </Link>
@@ -37,28 +35,36 @@ const RequestSuccess = async ({
         <section className="flex flex-col items-center">
           <Image
             src="/assets/gifs/success.gif"
+            unoptimized
             height={300}
             width={280}
             alt="success"
           />
           <h2 className="header mb-6 max-w-[600px] text-center">
-            Your <span className="text-green-500">appointment request</span> has
-            been successfully submitted!
+            Votre <span className="text-green-500">demande de rendez-vous</span>{" "}
+            a bien été envoyée !
           </h2>
-          <p>We&apos;ll be in touch shortly to confirm.</p>
+          <p className="max-w-[560px] text-center text-dark-700">
+            Le cabinet du Dr Mejri vous confirmera le rendez-vous par SMS. Un
+            changement ? Appelez le{" "}
+            <a href={Clinic.phoneHref} className="font-semibold text-green-500">
+              {Clinic.phone}
+            </a>
+            .
+          </p>
         </section>
 
         <section className="request-details">
-          <p>Requested appointment details: </p>
+          <p>Votre demande :</p>
           <div className="flex items-center gap-3">
             <Image
               src={doctor?.image!}
               alt="doctor"
               width={100}
               height={100}
-              className="size-6"
+              className="size-6 rounded-full"
             />
-            <p className="whitespace-nowrap">Dr. {doctor?.name}</p>
+            <p className="whitespace-nowrap">Dr {doctor?.name}</p>
           </div>
           <div className="flex gap-2">
             <Image
@@ -71,13 +77,21 @@ const RequestSuccess = async ({
           </div>
         </section>
 
-        <Button variant="outline" className="shad-primary-btn" asChild>
-          <Link href={`/patients/${userId}/new-appointment`}>
-            New Appointment
-          </Link>
-        </Button>
+        <div className="flex flex-wrap justify-center gap-4">
+          <Button variant="outline" className="shad-primary-btn" asChild>
+            <Link href="/rendez-vous">
+              Nouveau rendez-vous
+            </Link>
+          </Button>
 
-        <p className="copyright">© 2025 MortisCare</p>
+          <Button variant="outline" className="shad-gray-btn" asChild>
+            <Link href="/">Retour à l’accueil</Link>
+          </Button>
+        </div>
+
+        <p className="copyright">
+          © 2026 {Clinic.name} · {Clinic.center}, {Clinic.city}
+        </p>
       </div>
     </div>
   );

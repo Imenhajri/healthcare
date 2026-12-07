@@ -1,7 +1,10 @@
 /* eslint-disable no-unused-vars */
 import { E164Number } from "libphonenumber-js/core";
 import Image from "next/image";
-import ReactDatePicker from "react-datepicker";
+import { fr } from "date-fns/locale/fr";
+import ReactDatePicker, { registerLocale } from "react-datepicker";
+
+registerLocale("fr", fr);
 import { Control } from "react-hook-form";
 import PhoneInput from "react-phone-number-input";
 
@@ -37,6 +40,12 @@ interface CustomProps {
   disabled?: boolean;
   dateFormat?: string;
   showTimeSelect?: boolean;
+  filterDate?: (date: Date) => boolean;
+  filterTime?: (date: Date) => boolean;
+  minDate?: Date;
+  maxDate?: Date;
+  showYearDropdown?: boolean;
+  timeIntervals?: number;
   children?: React.ReactNode;
   renderSkeleton?: (field: any) => React.ReactNode;
   fieldType: FormFieldType;
@@ -80,7 +89,7 @@ const RenderInput = ({ field, props }: { field: any; props: CustomProps }) => {
       return (
         <FormControl>
           <PhoneInput
-            defaultCountry="US"
+            defaultCountry="TN"
             placeholder={props.placeholder}
             international
             withCountryCallingCode
@@ -121,7 +130,21 @@ const RenderInput = ({ field, props }: { field: any; props: CustomProps }) => {
               selected={field.value}
               onChange={(date: Date) => field.onChange(date)}
               timeInputLabel="Time:"
-              dateFormat={props.dateFormat ?? "MM/dd/yyyy"}
+              dateFormat={props.dateFormat ?? "dd/MM/yyyy"}
+              filterDate={props.filterDate}
+              filterTime={props.filterTime}
+              minDate={props.minDate}
+              maxDate={props.maxDate}
+              showYearDropdown={props.showYearDropdown}
+              showMonthDropdown={props.showYearDropdown}
+              scrollableYearDropdown={props.showYearDropdown}
+              yearDropdownItemNumber={100}
+              dropdownMode="select"
+              timeIntervals={props.timeIntervals ?? 30}
+              timeFormat="HH:mm"
+              timeCaption="Heure"
+              locale="fr"
+              disabled={props.disabled}
               wrapperClassName="date-picker"
             />
           </FormControl>

@@ -1,5 +1,12 @@
 export const GenderOptions = ["Male", "Female", "Other"];
 
+// French labels shown on screen (the stored values stay in English)
+export const GenderLabels: Record<string, string> = {
+  Male: "Homme",
+  Female: "Femme",
+  Other: "Autre",
+};
+
 export const PatientFormDefaultValues = {
   firstName: "",
   lastName: "",
@@ -11,14 +18,14 @@ export const PatientFormDefaultValues = {
   occupation: "",
   emergencyContactName: "",
   emergencyContactNumber: "",
-  primaryPhysician: "",
+  primaryPhysician: "Mokbel Mejri",
   insuranceProvider: "",
   insurancePolicyNumber: "",
   allergies: "",
   currentMedication: "",
   familyMedicalHistory: "",
   pastMedicalHistory: "",
-  identificationType: "Birth Certificate",
+  identificationType: "Carte d'identité nationale (CIN)",
   identificationNumber: "",
   identificationDocument: [],
   treatmentConsent: false,
@@ -27,55 +34,20 @@ export const PatientFormDefaultValues = {
 };
 
 export const IdentificationTypes = [
+  "Carte d'identité nationale (CIN)",
+  "Passport",
+  "Carte CNAM",
+  "Carte de séjour",
   "Birth Certificate",
   "Driver's License",
-  "Medical Insurance Card/Policy",
-  "Military ID Card",
-  "National Identity Card",
-  "Passport",
-  "Resident Alien Card (Green Card)",
-  "Social Security Card",
-  "State ID Card",
   "Student ID Card",
-  "Voter ID Card",
-];
+]
 
+// Only one practitioner: Dr Mokbel Mejri (dentist).
 export const Doctors = [
   {
-    image: "/assets/images/dr-green.png",
-    name: "John Green",
-  },
-  {
-    image: "/assets/images/dr-cameron.png",
-    name: "Leila Cameron",
-  },
-  {
-    image: "/assets/images/dr-livingston.png",
-    name: "David Livingston",
-  },
-  {
-    image: "/assets/images/dr-peter.png",
-    name: "Evan Peter",
-  },
-  {
-    image: "/assets/images/dr-powell.png",
-    name: "Jane Powell",
-  },
-  {
-    image: "/assets/images/dr-remirez.png",
-    name: "Alex Ramirez",
-  },
-  {
-    image: "/assets/images/dr-lee.png",
-    name: "Jasmine Lee",
-  },
-  {
-    image: "/assets/images/dr-cruz.png",
-    name: "Alyana Cruz",
-  },
-  {
-    image: "/assets/images/dr-sharma.png",
-    name: "Hardik Sharma",
+    image: "/assets/images/dr-mejri.svg",
+    name: "Mokbel Mejri",
   },
 ];
 

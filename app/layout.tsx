@@ -12,9 +12,9 @@ const fontSans = FontSans({
 });
 
 export const metadata: Metadata = {
-  title: "CarePulse",
+  title: "Cabinet Dentaire Dr Mejri · Prise de rendez-vous en ligne",
   description:
-    "A healthcare patient management System designed to streamline patient registration, appointment scheduling, and medical records management for healthcare providers.",
+    "Prenez rendez-vous en ligne avec le Dr Mokbel Mejri, médecin dentiste à El Omrane Supérieur, Tunis. Implantologie, esthétique dentaire et soins dentaires.",
   icons: {
     icon: "/assets/icons/logo-icon.svg",
   },
@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <body
         className={cn(
           "min-h-screen bg-dark-300 font-sans antialiased",

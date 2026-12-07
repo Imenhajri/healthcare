@@ -318,13 +318,13 @@
 }
 
 .react-datepicker__day--selected {
-  background-color: #24ae7c !important;
+  background-color: #14b8a6 !important;
   color: #ffffff !important;
   border-radius: 4px;
 }
 
 .react-datepicker__time-list-item--selected {
-  background-color: #24ae7c !important;
+  background-color: #14b8a6 !important;
 }
 
 .react-datepicker__time-container {
@@ -347,4 +347,40 @@
 
 .PhoneInputInput::placeholder {
   color: #1a1d21;
+}
+
+/* =====  DENTAL CLINIC THEME */
+@layer components {
+  .clinic-panel {
+    width: 46%;
+    max-width: 640px;
+    background: radial-gradient(
+        120% 80% at 100% 0%,
+        rgba(45, 212, 191, 0.28) 0%,
+        rgba(45, 212, 191, 0) 60%
+      ),
+      linear-gradient(160deg, #0f3d44 0%, #0b2730 55%, #081a20 100%);
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .clinic-badge {
+    @apply inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-sm font-medium text-white ring-1 ring-white/15 backdrop-blur;
+  }
+}
+
+/* closed days / hours in the date picker */
+.react-datepicker__day--disabled,
+.react-datepicker__time-list-item--disabled {
+  opacity: 0.25 !important;
+  cursor: not-allowed !important;
+}
+
+/* Keep the dark style when the browser autofills saved logins */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #1a1d21 inset;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
 }

@@ -39,14 +39,18 @@ export const AppointmentModal = ({
           variant="ghost"
           className={`capitalize ${type === "schedule" && "text-green-500"}`}
         >
-          {type}
+          {type === "schedule" ? "Confirmer" : "Annuler"}
         </Button>
       </DialogTrigger>
       <DialogContent className="shad-dialog sm:max-w-md">
         <DialogHeader className="mb-4 space-y-3">
-          <DialogTitle className="capitalize">{type} Appointment</DialogTitle>
+          <DialogTitle>
+            {type === "schedule" ? "Confirmer le rendez-vous" : "Annuler le rendez-vous"}
+          </DialogTitle>
           <DialogDescription>
-            Please fill in the following details to {type} appointment
+            {type === "schedule"
+              ? "Vérifiez la date et l’heure, puis confirmez. Le patient sera prévenu par SMS."
+              : "Indiquez le motif de l’annulation. Le patient sera prévenu par SMS."}
           </DialogDescription>
         </DialogHeader>
 
